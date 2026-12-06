@@ -1,0 +1,14 @@
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+import 'hive.dart';
+import 'keys.dart';
+
+Future initHive() async {
+  await Hive.initFlutter();
+  final dir = await getApplicationDocumentsDirectory();
+  Hive.init(dir.path);
+
+  await Hive.openBox(Keys.hiveinit);
+  // Load the auth token from secure storage (and migrate it out of Hive).
+  await HiveHelp.initSecure();
+}

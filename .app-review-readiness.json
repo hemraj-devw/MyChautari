@@ -1,0 +1,22 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-12-06",
+  "enforce": false,
+  "checks": {
+    "demo_account": "todo",
+    "live_backend": "todo",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "todo",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "Create a reviewer account on https://mychautari.net with 2FA off and 3-5 sample ads. Do not use the vendor demo user (id 3): the app refuses to delete it.",
+    "live_backend": "mychautari.net must be live over https, with APP_DEBUG=false and APP_ENV=production, for the whole review window.",
+    "review_notes": "Fill App/REVIEW-NOTES.md and paste it into App Store Connect and the Play Console test instructions.",
+    "account_deletion_device_test": "On a real device: Profile > Delete account > enter password. Confirm the user, their ads and their messages are gone from the database.",
+    "privacy_labels_match_runtime": "Declare: name, email, phone, user ID, photos, precise location (only when posting an ad), user content. All linked to the user, none used for tracking. Drop purchase history while payments are off.",
+    "iap_reachable_by_reviewer": "Nothing is sold in the app. Payment code is compiled out (PAYMENTS_ENABLED=false) and the Razorpay SDK was removed."
+  }
+}
