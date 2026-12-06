@@ -1,7 +1,7 @@
 # iOS → TestFlight from GitHub Actions
 
 `.github/workflows/ios-testflight.yml` runs on a macOS runner. It builds the
-app, signs it with Xcode automatic signing (team `5YNF8P7SC5`), and uploads it
+app, signs it with Xcode automatic signing (team `DJJ9N7HXYG`), and uploads it
 to TestFlight with the App Store Connect CLI (`asc publish testflight
 --upload-only`). It never submits for App Review.
 
