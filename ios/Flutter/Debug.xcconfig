@@ -2,3 +2,6 @@
 #include "Generated.xcconfig"
 // MAPS_API_KEY=... (gitignored, see BUILD.md)
 #include? "Secrets.xcconfig"
+
+// Xcode 26: explicit Swift modules break TweetNacl (CTweetNacl) used by PusherSwift.
+SWIFT_ENABLE_EXPLICIT_MODULES = NO
