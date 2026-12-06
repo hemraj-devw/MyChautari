@@ -22,6 +22,10 @@
     <string>????</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>MyChautari uses your location to set the address of a listing on the map.</string>
+    <!-- Required by Apple because the location plugin references the "always" API.
+         The app only asks for location while in use, never in the background. -->
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>MyChautari uses your location only while you use the app, to set the address of a listing on the map. It is never used in the background.</string>
     <key>GMSApiKey</key>
     <string>$(MAPS_API_KEY)</string>
     <key>CFBundleVersion</key>
