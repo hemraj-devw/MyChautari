@@ -27,12 +27,16 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_APP_ID: ${{ secrets.ASC_APP_ID }}
-      ASC_PRIVATE_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
-      ARCHIVE_PATH: ${{ runner.temp }}/Runner.xcarchive
-      EXPORT_PATH: ${{ runner.temp }}/ipa
 
     steps:
       - uses: actions/checkout@v4
+
+      # The runner context isn't allowed in job-level env, so set paths here.
+      - name: Set paths
+        run: |
+          echo "ASC_PRIVATE_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+          echo "ARCHIVE_PATH=$RUNNER_TEMP/Runner.xcarchive" >> "$GITHUB_ENV"
+          echo "EXPORT_PATH=$RUNNER_TEMP/ipa" >> "$GITHUB_ENV"
 
       - name: Check required secrets
         env:
