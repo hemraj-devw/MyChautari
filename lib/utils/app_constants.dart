@@ -105,6 +105,10 @@ class AppConstants {
 
   // claim business
   static const String claimBusiness = "$_/claim-business-list";
+  // MyChautari: business directory
+  static const String businesses = "$_/businesses";
+  static const String businessTypes = "$_/business-types";
+  static const String businessRequests = "$_/business-requests";
   static const String claimBusinessConversation =
       "$_/claim-business/conversation";
   static const String claimBusinessConversationReply =
