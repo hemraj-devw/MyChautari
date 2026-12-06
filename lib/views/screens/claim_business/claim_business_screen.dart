@@ -170,6 +170,27 @@ class ClaimBusinessScreen extends StatelessWidget {
                   controller: c.scrollController,
                   itemCount: c.items.isEmpty ? 1 : c.items.length,
                   itemBuilder: (context, i) {
+                    if (c.items.isEmpty && c.hasError) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40.h),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              storedLanguage['Could not load businesses'] ??
+                                  "Could not load businesses",
+                              textAlign: TextAlign.center,
+                              style: t.bodyMedium,
+                            ),
+                            VSpace(12.h),
+                            TextButton(
+                              onPressed: () => c.refreshList(),
+                              child: Text(storedLanguage['Retry'] ?? "Retry"),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
                     if (c.items.isEmpty) {
                       return Helpers.notFound(
                           text: storedLanguage['No businesses yet'] ??
