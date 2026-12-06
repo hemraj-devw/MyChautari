@@ -40,102 +40,58 @@ class ClaimBusinessScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               VSpace(20.h),
-              OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
+              // MyChautari: "Businesses" lists what the site added for owners to claim;
+              // "My Claims" lists the claims this user has sent.
+              Row(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      claimBusinessCtrl.pageController.animateToPage(
-                        0,
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeInOut,
-                      );
-                      claimBusinessCtrl.selectedIndex = 0;
-                      claimBusinessCtrl.claimType = "customer";
-                      claimBusinessCtrl.resetDataAfterSearching();
-                      claimBusinessCtrl.getClaimBusinessList(
-                          page: 1,
-                          claimType: "customer",
-                          from_date: '',
-                          to_date: '');
-                      claimBusinessCtrl.update();
-                    },
-                    child: Ink(
-                      child: Column(
-                        children: [
-                          Text(
-                              storedLanguage['Customer Claim'] ??
-                                  "Customer Claim",
-                              style: t.bodyMedium),
-                          VSpace(5.h),
-                          Container(
-                            width: 140.w,
-                            height: .6.h,
-                            color: claimBusinessCtrl.selectedIndex == 0
-                                ? AppThemes.getIconBlackColor()
-                                : Colors.transparent,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      claimBusinessCtrl.pageController.animateToPage(
-                        1,
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeInOut,
-                      );
-
-                      claimBusinessCtrl.selectedIndex = 1;
-                      claimBusinessCtrl.claimType = "my";
-                      claimBusinessCtrl.resetDataAfterSearching();
-                      claimBusinessCtrl.getClaimBusinessList(
-                          page: 1, claimType: "my", from_date: '', to_date: '');
-                      claimBusinessCtrl.update();
-                    },
-                    child: Ink(
-                      child: Column(
-                        children: [
-                          Text(storedLanguage['My Claim'] ?? "My Claim",
-                              style: t.bodyMedium),
-                          VSpace(5.h),
-                          Container(
-                            width: 140.w,
-                            height: .6.h,
-                            color: claimBusinessCtrl.selectedIndex == 1
-                                ? AppThemes.getIconBlackColor()
-                                : Colors.transparent,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
+                  Expanded(
+                      child: _tabButton(
+                          t,
+                          storedLanguage['Businesses'] ?? "Businesses",
+                          claimBusinessCtrl.selectedIndex == 0,
+                          () => claimBusinessCtrl.openTab(0))),
+                  HSpace(12.w),
+                  Expanded(
+                      child: _tabButton(
+                          t,
+                          storedLanguage['My Claims'] ?? "My Claims",
+                          claimBusinessCtrl.selectedIndex == 1,
+                          () => claimBusinessCtrl.openTab(1))),
                 ],
               ),
-              VSpace(30.h),
+              VSpace(20.h),
+              if (claimBusinessCtrl.selectedIndex == 0) ...[
+                CustomTextField(
+                  hintext: storedLanguage['Search businesses'] ??
+                      "Search businesses",
+                  controller: claimBusinessCtrl.businessSearchCtrl,
+                  suffix: IconButton(
+                    icon: Icon(Icons.search,
+                        color: Get.isDarkMode
+                            ? AppColors.whiteColor
+                            : AppColors.blackColor),
+                    onPressed: () {
+                      Helpers.hideKeyboard();
+                      claimBusinessCtrl.openTab(0);
+                    },
+                  ),
+                ),
+                VSpace(16.h),
+              ],
               if (claimBusinessCtrl.isLoading) Helpers.appLoader(),
               if (!claimBusinessCtrl.isLoading)
                 Expanded(
-                  child: PageView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      controller: claimBusinessCtrl.pageController,
-                      onPageChanged: (i) {
-                        claimBusinessCtrl.selectedIndex = i;
-                        claimBusinessCtrl.update();
-                      },
-                      itemCount: 2,
-                      itemBuilder: (context, index) {
+                  child: Builder(builder: (context) {
+                        if (claimBusinessCtrl.selectedIndex == 0) {
+                          return _buildBusinessesTab(
+                              context, t, storedLanguage, claimBusinessCtrl);
+                        }
                         return RefreshIndicator(
                           color: AppColors.mainColor,
                           onRefresh: () async {
                             claimBusinessCtrl.resetDataAfterSearching(
                                 isFromOnRefreshIndicator: true);
-                            await claimBusinessCtrl.getClaimBusinessList(
-                                page: 1,
-                                claimType: claimBusinessCtrl.claimType,
-                                from_date: '',
-                                to_date: '');
+                            await claimBusinessCtrl.reloadCurrentTab();
                           },
                           child: ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
@@ -146,7 +102,9 @@ class ClaimBusinessScreen extends StatelessWidget {
                               itemBuilder: (context, i) {
                                 if (claimBusinessCtrl.claimBusinessList.isEmpty) {
                                   return Helpers.notFound(
-                                      text: "No claims found");
+                                      text: claimBusinessCtrl.isLoggedIn
+                                          ? "No claims found"
+                                          : "Log in to see your claims");
                                 }
                                 var data = claimBusinessCtrl.claimBusinessList[i];
                                 return Padding(
@@ -359,6 +317,209 @@ class ClaimBusinessScreen extends StatelessWidget {
     });
   }
 
+  Widget _tabButton(
+      TextTheme t, String label, bool selected, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Ink(
+        child: Column(
+          children: [
+            Text(label, style: t.bodyMedium),
+            VSpace(5.h),
+            Container(
+              height: .6.h,
+              color: selected
+                  ? AppThemes.getIconBlackColor()
+                  : Colors.transparent,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBusinessesTab(BuildContext context, TextTheme t,
+      dynamic storedLanguage, ClaimBusinessController c) {
+    return RefreshIndicator(
+      color: AppColors.mainColor,
+      onRefresh: () async {
+        c.resetDataAfterSearching(isFromOnRefreshIndicator: true);
+        await c.reloadCurrentTab();
+      },
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        controller: c.scrollController,
+        itemCount: c.claimableList.isEmpty ? 1 : c.claimableList.length,
+        itemBuilder: (context, i) {
+          if (c.claimableList.isEmpty) {
+            return Helpers.notFound(
+                text: storedLanguage['No businesses to claim'] ??
+                    "No businesses to claim");
+          }
+          return _businessCard(context, t, storedLanguage, c, c.claimableList[i]);
+        },
+      ),
+    );
+  }
+
+  Widget _businessCard(BuildContext context, TextTheme t, dynamic storedLanguage,
+      ClaimBusinessController c, dynamic data) {
+    final int? claimStatus = data.myClaimStatus;
+    final String subtitle = [data.categories, data.locationText ?? data.address]
+        .where((e) => e != null && e.toString().trim().isNotEmpty)
+        .join(' · ');
+    final mutedStyle = t.bodySmall?.copyWith(
+      color: Get.isDarkMode ? AppColors.whiteColor : AppColors.black50,
+      fontWeight: FontWeight.w400,
+    );
+
+    Widget action;
+    if (claimStatus == 0) {
+      action = Text(storedLanguage['Claim pending'] ?? "Claim pending",
+          style: t.bodySmall?.copyWith(color: AppColors.pendingColor));
+    } else if (claimStatus == 1) {
+      action = Text(storedLanguage['Approved'] ?? "Approved",
+          style: t.bodySmall?.copyWith(color: AppColors.greenColor));
+    } else {
+      action = AppButton(
+        buttonWidth: 90.w,
+        buttonHeight: 32.h,
+        text: claimStatus == 2
+            ? (storedLanguage['Claim again'] ?? "Claim again")
+            : (storedLanguage['Claim'] ?? "Claim"),
+        style: t.bodySmall?.copyWith(color: AppColors.blackColor),
+        onTap: () => _showClaimDialog(context, t, storedLanguage, c, data),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: InkWell(
+        onTap: () {
+          FrontendListingController.to
+              .getFrontendListingDetailsList(slug: data.slug.toString());
+          Get.toNamed(RoutesName.listingDetailsScreen);
+        },
+        child: Ink(
+          width: double.maxFinite,
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: AppThemes.getFillColor(),
+            borderRadius: Dimensions.kBorderRadius,
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: Dimensions.kBorderRadius,
+                child: Container(
+                  height: 64.h,
+                  width: 64.h,
+                  color: AppColors.greyColor,
+                  child: CachedNetworkImage(
+                    imageUrl: data.thumbnail?.toString() ?? "",
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => const Icon(Icons.storefront),
+                  ),
+                ),
+              ),
+              HSpace(12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(data.title?.toString() ?? "",
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.displayMedium),
+                    if (subtitle.isNotEmpty) ...[
+                      VSpace(4.h),
+                      Text(subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: mutedStyle),
+                    ],
+                  ],
+                ),
+              ),
+              HSpace(8.w),
+              action,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showClaimDialog(BuildContext context, TextTheme t, dynamic storedLanguage,
+      ClaimBusinessController c, dynamic data) {
+    if (!c.isLoggedIn) {
+      Get.toNamed(RoutesName.loginScreen);
+      return;
+    }
+    final listingCtrl = FrontendListingController.to;
+    appDialog(
+      context: context,
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+                "${storedLanguage['Claim'] ?? "Claim"} ${data.title ?? ""}",
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.bodyMedium),
+          ),
+          InkResponse(
+            onTap: () => Get.back(),
+            child: Icon(Icons.close,
+                size: 18.h,
+                color: Get.isDarkMode
+                    ? AppColors.whiteColor
+                    : AppColors.blackColor),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+              storedLanguage['Tell us how you are connected to this business. The admin will review your claim.'] ??
+                  "Tell us how you are connected to this business. The admin will review your claim.",
+              style: t.bodySmall),
+          VSpace(16.h),
+          CustomTextField(
+            hintext: storedLanguage['Full Name'] ?? "Full Name",
+            controller: listingCtrl.claimBusinessFullNameEditingCtrl,
+          ),
+          VSpace(12.h),
+          CustomTextField(
+            hintext: storedLanguage['Message'] ?? "Message",
+            controller: listingCtrl.claimBusinessMsgEditingCtrl,
+            height: 110.h,
+            minLines: 3,
+            maxLines: 5,
+          ),
+          VSpace(20.h),
+          GetBuilder<FrontendListingController>(builder: (lc) {
+            return lc.isCaliming
+                ? Helpers.appLoader()
+                : AppButton(
+                    text: storedLanguage['Submit Claim'] ?? "Submit Claim",
+                    onTap: () async {
+                      await lc.onClaimBusinessSubmit(
+                          listingId: data.id.toString(), context: context);
+                      // Refresh so the card shows "Claim pending".
+                      c.resetDataAfterSearching();
+                      await c.reloadCurrentTab();
+                    },
+                  );
+          }),
+        ],
+      ),
+    );
+  }
+
   CustomAppBar buildAppBar(storedLanguage, BuildContext context, TextTheme t,
       ClaimBusinessController c, isFromBottomNavPage) {
     return CustomAppBar(
@@ -366,7 +527,8 @@ class ClaimBusinessScreen extends StatelessWidget {
           isFromBottomNavPage == true ? SizedBox(width: 1, height: 1) : null,
       title: storedLanguage['Claim Business'] ?? "Claim Business",
       actions: [
-        InkWell(
+        // The date filter applies to My Claims only.
+        if (c.selectedIndex == 1) InkWell(
           onTap: () {
             appDialog(
                 context: context,

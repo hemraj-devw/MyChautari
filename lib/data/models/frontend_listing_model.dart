@@ -81,6 +81,8 @@ class Datum {
     String? excerpt;
     String? postedAgo;
     String? locationText;
+    // MyChautari: Claim Business list only. null = not claimed, 0 = pending, 1 = approved, 2 = rejected
+    int? myClaimStatus;
 
     Datum({
         this.id,
@@ -108,6 +110,7 @@ class Datum {
         this.excerpt,
         this.postedAgo,
         this.locationText,
+        this.myClaimStatus,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -137,6 +140,7 @@ class Datum {
         excerpt: nullableText(json["excerpt"]),
         postedAgo: nullableText(json["posted_ago"]),
         locationText: nullableText(json["location_text"]),
+        myClaimStatus: int.tryParse(json["my_claim_status"]?.toString() ?? ""),
     );
 
 
