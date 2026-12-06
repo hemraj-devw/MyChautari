@@ -600,10 +600,10 @@ class ManageListingController extends GetxController {
       final request = http.Request(
         'GET',
         Uri.parse(
-          "${Env.leafletMapSearch}?q=$queryString&format=json&addressdetails=1&limit=5&polygon_svg=0",
+          "${Env.leafletMapSearch}?q=${Uri.encodeQueryComponent(queryString)}&format=json&addressdetails=1&limit=5&polygon_svg=0",
         ),
       );
-      request.headers.addAll({'Content-Type': 'application/json'});
+      request.headers.addAll(Env.osmHeaders);
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
@@ -629,7 +629,7 @@ class ManageListingController extends GetxController {
     final url = Uri.parse(
         '${Env.leafletAddressSearch}?lat=$latitude&lon=$longitude&format=json&accept-language=en');
 
-    final response = await http.get(url);
+    final response = await http.get(url, headers: Env.osmHeaders);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data['address'] != null) {

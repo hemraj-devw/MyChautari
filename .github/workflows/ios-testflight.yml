@@ -1,6 +1,7 @@
 # Builds the iOS app on a macOS runner and uploads it to TestFlight with the
 # App Store Connect CLI (asc). It does NOT submit for App Review.
 # Run it from the Actions tab ("Run workflow"). Required secrets: see IOS-CI.md.
+# Maps use OpenStreetMap, so GOOGLE_API_KEY / IOS_MAPS_API_KEY are optional (unused).
 name: iOS → TestFlight
 
 on:
@@ -41,7 +42,7 @@ jobs:
           IOS_MAPS_API_KEY: ${{ secrets.IOS_MAPS_API_KEY }}
         run: |
           missing=0
-          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_APP_ID P8 API_BASE GOOGLE_API_KEY IOS_MAPS_API_KEY; do
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_APP_ID P8 API_BASE; do
             if [ -z "${!v}" ]; then echo "::error::Missing secret: $v"; missing=1; fi
           done
           case "$API_BASE" in https://*) ;; *) echo "::error::API_BASE must start with https://"; missing=1;; esac

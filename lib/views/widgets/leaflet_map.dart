@@ -99,8 +99,14 @@ class InteractiveMapScreen extends StatelessWidget {
           ),
           children: [
             TileLayer(
-              urlTemplate: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-              subdomains: ['a', 'b', 'c'],
+              // OSM tile policy: single host, and identify the app.
+              urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+              userAgentPackageName: 'net.mychautari.app',
+            ),
+            const RichAttributionWidget(
+              attributions: [
+                TextSourceAttribution('OpenStreetMap contributors'),
+              ],
             ),
             MarkerLayer(
                 markers: isFromListingDetailsPage == true ||

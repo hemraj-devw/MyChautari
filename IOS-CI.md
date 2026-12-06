@@ -29,8 +29,10 @@ This folder (`App/`) must be the root of the GitHub repository.
    | `ASC_PRIVATE_KEY_B64` | Output of step 3 |
    | `ASC_APP_ID` | Numeric Apple ID from step 1 |
    | `API_BASE` | `https://mychautari.net` (must be https) |
-   | `GOOGLE_API_KEY` | Places/Geocoding key |
-   | `IOS_MAPS_API_KEY` | iOS Maps SDK key, restricted to `net.mychautari.app` |
+
+   No map key is needed: the app always uses OpenStreetMap (free). The Google
+   Maps code is still in the project but is never used, so `GOOGLE_API_KEY` and
+   `IOS_MAPS_API_KEY` can be left unset.
 
 ## Running it
 

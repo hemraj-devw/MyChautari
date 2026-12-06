@@ -61,7 +61,9 @@ class ProfileController extends GetxController {
   String countryName = 'United States';
   String languageId = "1";
   String website = "";
-  bool isLeafLetMap = false;
+  // Always OpenStreetMap (free, no API key). The Google Maps code is kept but
+  // never used, whatever the server's is_google_map setting says.
+  bool isLeafLetMap = true;
 
   //--- get profile
   String totalFollowers = "";
@@ -87,9 +89,8 @@ class ProfileController extends GetxController {
             data == null ? "" : data['data']['base_currency'].toString();
         currency_symbol =
             data == null ? "" : data['data']['currency_symbol'].toString();
-        HiveHelp.write(Keys.isLeafletMap,
-            data['data']['is_google_map'].toString() == "0" ? true : false);
-        isLeafLetMap = HiveHelp.read(Keys.isLeafletMap);
+        HiveHelp.write(Keys.isLeafletMap, true);
+        isLeafLetMap = true;
         HiveHelp.write(Keys.baseCurrency, base_currency);
         HiveHelp.write(Keys.currencySymbol, currency_symbol);
         if (data['data']['profile'] != null)
