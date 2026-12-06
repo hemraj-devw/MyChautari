@@ -16,7 +16,6 @@ import '../../../config/app_colors.dart';
 import '../../../config/styles.dart';
 import '../../../controllers/business_directory_controller.dart';
 import '../../../controllers/claim_business_controller.dart';
-import '../../../controllers/frontend_listing_controller.dart';
 import '../../../data/models/business_model.dart';
 import '../../../notification_service/notification_controller.dart';
 import '../../../utils/services/localstorage/hive.dart';
@@ -430,9 +429,10 @@ class ClaimBusinessScreen extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 12.h),
       child: InkWell(
         onTap: () {
-          FrontendListingController.to.getFrontendListingDetailsList(
-              slug: data.listing == null ? "" : data.listing!.slug.toString());
-          Get.toNamed(RoutesName.listingDetailsScreen);
+          // Claims are business-only: open the business profile, never the ad details.
+          final slug = data.listing?.slug?.toString() ?? '';
+          if (slug.isEmpty) return;
+          Get.to(() => BusinessProfileScreen(slug: slug));
         },
         child: Ink(
           height: 125.h,
