@@ -1,4 +1,5 @@
 import '../bottomNav_controller.dart';
+import '../business_directory_controller.dart';
 import 'controller_index.dart';
 import '../product_enquiry_conv_controller.dart';
 
@@ -37,6 +38,9 @@ class InitBindings implements Bindings {
         () => ProductEnquiryConvController(),
         fenix: true);
     Get.lazyPut<ClaimBusinessController>(() => ClaimBusinessController(),
+        fenix: true);
+    Get.lazyPut<BusinessDirectoryController>(
+        () => BusinessDirectoryController(),
         fenix: true);
     Get.lazyPut<ClaimBusinessInboxController>(
         () => ClaimBusinessInboxController(),

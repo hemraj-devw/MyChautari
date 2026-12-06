@@ -134,6 +134,9 @@ class BusinessListItem {
   final double averageRating;
   final int reviewCount;
   final bool openNow;
+
+  /// False when the API sent open_now = null (no hours set): show no Open/Closed pill.
+  final bool openNowKnown;
   final bool isClaimed;
 
   /// null = never claimed by this viewer (or guest); 0 pending, 1 approved, 2 rejected.
@@ -151,6 +154,7 @@ class BusinessListItem {
     this.averageRating = 0,
     this.reviewCount = 0,
     this.openNow = false,
+    this.openNowKnown = false,
     this.isClaimed = false,
     this.myClaimStatus,
   });
@@ -170,6 +174,7 @@ class BusinessListItem {
         averageRating: _double(json['average_rating']) ?? 0,
         reviewCount: _int(json['review_count']) ?? 0,
         openNow: parseBool(json['open_now']),
+        openNowKnown: json['open_now'] != null,
         isClaimed: parseBool(json['is_claimed']),
         myClaimStatus: _int(json['my_claim_status']),
       );
@@ -204,6 +209,7 @@ class BusinessProfile extends BusinessListItem {
     super.averageRating,
     super.reviewCount,
     super.openNow,
+    super.openNowKnown,
     super.isClaimed,
     super.myClaimStatus,
     this.description,
@@ -237,6 +243,7 @@ class BusinessProfile extends BusinessListItem {
       averageRating: base.averageRating,
       reviewCount: base.reviewCount,
       openNow: base.openNow,
+      openNowKnown: base.openNowKnown,
       isClaimed: base.isClaimed,
       myClaimStatus: base.myClaimStatus,
       description: nullableText(json['description']),

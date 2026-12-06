@@ -14,15 +14,22 @@ import 'package:listplace/views/widgets/spacing.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../config/app_colors.dart';
 import '../../../config/styles.dart';
+import '../../../controllers/business_directory_controller.dart';
 import '../../../controllers/claim_business_controller.dart';
 import '../../../controllers/frontend_listing_controller.dart';
+import '../../../data/models/business_model.dart';
 import '../../../notification_service/notification_controller.dart';
 import '../../../utils/services/localstorage/hive.dart';
 import '../../../utils/services/localstorage/keys.dart';
 import '../../widgets/appDialog.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/custom_textfield.dart';
+import '../business/add_business_request_screen.dart';
+import '../business/business_profile_screen.dart';
 
+/// MyChautari: the Businesses tab (bottom nav). The class keeps its old name
+/// so the bottom nav and routes don't change.
+/// Tab 0 "Businesses": the directory. Tab 1 "My claims & requests".
 class ClaimBusinessScreen extends StatelessWidget {
   final bool? isFromBottomNavPage;
   const ClaimBusinessScreen({super.key, this.isFromBottomNavPage = true});
@@ -40,8 +47,6 @@ class ClaimBusinessScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               VSpace(20.h),
-              // MyChautari: "Businesses" lists what the site added for owners to claim;
-              // "My Claims" lists the claims this user has sent.
               Row(
                 children: [
                   Expanded(
@@ -54,262 +59,18 @@ class ClaimBusinessScreen extends StatelessWidget {
                   Expanded(
                       child: _tabButton(
                           t,
-                          storedLanguage['My Claims'] ?? "My Claims",
+                          storedLanguage['My claims & requests'] ??
+                              "My claims & requests",
                           claimBusinessCtrl.selectedIndex == 1,
                           () => claimBusinessCtrl.openTab(1))),
                 ],
               ),
               VSpace(20.h),
-              if (claimBusinessCtrl.selectedIndex == 0) ...[
-                CustomTextField(
-                  hintext: storedLanguage['Search businesses'] ??
-                      "Search businesses",
-                  controller: claimBusinessCtrl.businessSearchCtrl,
-                  suffix: IconButton(
-                    icon: Icon(Icons.search,
-                        color: Get.isDarkMode
-                            ? AppColors.whiteColor
-                            : AppColors.blackColor),
-                    onPressed: () {
-                      Helpers.hideKeyboard();
-                      claimBusinessCtrl.openTab(0);
-                    },
-                  ),
-                ),
-                VSpace(16.h),
-              ],
-              if (claimBusinessCtrl.isLoading) Helpers.appLoader(),
-              if (!claimBusinessCtrl.isLoading)
-                Expanded(
-                  child: Builder(builder: (context) {
-                        if (claimBusinessCtrl.selectedIndex == 0) {
-                          return _buildBusinessesTab(
-                              context, t, storedLanguage, claimBusinessCtrl);
-                        }
-                        return RefreshIndicator(
-                          color: AppColors.mainColor,
-                          onRefresh: () async {
-                            claimBusinessCtrl.resetDataAfterSearching(
-                                isFromOnRefreshIndicator: true);
-                            await claimBusinessCtrl.reloadCurrentTab();
-                          },
-                          child: ListView.builder(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              controller: claimBusinessCtrl.scrollController,
-                              itemCount: claimBusinessCtrl.claimBusinessList.isEmpty
-                                  ? 1
-                                  : claimBusinessCtrl.claimBusinessList.length,
-                              itemBuilder: (context, i) {
-                                if (claimBusinessCtrl.claimBusinessList.isEmpty) {
-                                  return Helpers.notFound(
-                                      text: claimBusinessCtrl.isLoggedIn
-                                          ? "No claims found"
-                                          : "Log in to see your claims");
-                                }
-                                var data = claimBusinessCtrl.claimBusinessList[i];
-                                return Padding(
-                                  padding: EdgeInsets.only(bottom: 12.h),
-                                  child: InkWell(
-                                    onTap: () {
-                                      FrontendListingController.to
-                                          .getFrontendListingDetailsList(
-                                              slug: data.listing == null
-                                                  ? ""
-                                                  : data.listing!.slug
-                                                      .toString());
-                                      Get.toNamed(
-                                          RoutesName.listingDetailsScreen);
-                                    },
-                                    child: Ink(
-                                      height: 125.h,
-                                      width: double.maxFinite,
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 15.w, vertical: 13.h),
-                                      decoration: BoxDecoration(
-                                        color: AppThemes.getFillColor(),
-                                        borderRadius: Dimensions.kBorderRadius,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              ClipOval(
-                                                child: Container(
-                                                  height: 40.h,
-                                                  width: 40.h,
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    color: AppColors.greyColor,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  child: CachedNetworkImage(
-                                                    imageUrl:
-                                                        data.listingClaimer ==
-                                                                null
-                                                            ? ""
-                                                            : data
-                                                                .listingClaimer!
-                                                                .image
-                                                                .toString(),
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                                ),
-                                              ),
-                                              HSpace(12.w),
-                                              Expanded(
-                                                child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                          data.listingClaimer ==
-                                                                  null
-                                                              ? ""
-                                                              : data.listingClaimer!
-                                                                      .firstname
-                                                                      .toString() +
-                                                                  " ${data.listingClaimer!.lastname}",
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style:
-                                                              t.displayMedium),
-                                                      Text(
-                                                          data.listingClaimer ==
-                                                                  null
-                                                              ? ""
-                                                              : data
-                                                                  .listingClaimer!
-                                                                  .email
-                                                                  .toString(),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: t.bodySmall
-                                                              ?.copyWith(
-                                                            color: Get
-                                                                    .isDarkMode
-                                                                ? AppColors
-                                                                    .whiteColor
-                                                                : AppColors
-                                                                    .black50,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                          )),
-                                                    ]),
-                                              ),
-                                              Expanded(
-                                                child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment.end,
-                                                    children: [
-                                                      Text(
-                                                          data.listing == null
-                                                              ? ""
-                                                              : data.listing!
-                                                                  .title
-                                                                  .toString(),
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: t.bodySmall),
-                                                      Text(
-                                                          data.createdAt == null
-                                                              ? ""
-                                                              : "${DateFormat("dd MMM yyyy").format(DateTime.parse(data.createdAt.toString()))}",
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: t.bodySmall
-                                                              ?.copyWith(
-                                                            fontSize: 12.sp,
-                                                            color: Get
-                                                                    .isDarkMode
-                                                                ? AppColors
-                                                                    .whiteColor
-                                                                : AppColors
-                                                                    .black50,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                          )),
-                                                    ]),
-                                              ),
-                                            ],
-                                          ),
-                                          VSpace(12.h),
-                                          const Divider(
-                                              color: AppColors.black10),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                  data.status == 0
-                                                      ? "Pending"
-                                                      : data.status == 1
-                                                          ? "Approved"
-                                                          : "Rejected",
-                                                  style:
-                                                      t.displayMedium?.copyWith(
-                                                    color: data.status == 0
-                                                        ? AppColors.pendingColor
-                                                        : data.status == 1
-                                                            ? AppColors
-                                                                .greenColor
-                                                            : AppColors
-                                                                .redColor,
-                                                  )),
-                                              if (data.isChatStart == 1)
-                                                AppButton(
-                                                  buttonWidth: 70.w,
-                                                  buttonHeight: 30.h,
-                                                  text: 'Reply',
-                                                  style: t.bodySmall?.copyWith(
-                                                      color:
-                                                          AppColors.blackColor),
-                                                  onTap: () {
-                                                    if (data.uuid != null) {
-                                                      Get.put(PushNotificationController())
-                                                          .getPushNotificationConfig(
-                                                              channelType:
-                                                                  "claim_business",
-                                                              uuid: data.uuid
-                                                                  .toString());
-                                                      Get.to(() =>
-                                                          ClaimBusinessInboxScreen(
-                                                            uuid: data.uuid,
-                                                            claim_id: data.id
-                                                                .toString(),
-                                                            listing_id: data
-                                                                .listingId
-                                                                .toString(),
-                                                          ));
-                                                    } else {
-                                                      Helpers.showSnackBar(
-                                                          msg:
-                                                              "Message ID not found");
-                                                    }
-                                                  },
-                                                ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                        );
-                      }),
-                ),
-              if (claimBusinessCtrl.isLoadMore == true)
-                Padding(
-                    padding: EdgeInsets.only(top: 10.h, bottom: 20.h),
-                    child: Helpers.appLoader()),
-              VSpace(20.h),
+              Expanded(
+                child: claimBusinessCtrl.selectedIndex == 0
+                    ? _buildBusinessesTab(context, t, storedLanguage)
+                    : _buildMyTab(context, t, storedLanguage, claimBusinessCtrl),
+              ),
             ],
           ),
         ),
@@ -324,7 +85,10 @@ class ClaimBusinessScreen extends StatelessWidget {
       child: Ink(
         child: Column(
           children: [
-            Text(label, style: t.bodyMedium),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.bodyMedium),
             VSpace(5.h),
             Container(
               height: .6.h,
@@ -338,68 +102,126 @@ class ClaimBusinessScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBusinessesTab(BuildContext context, TextTheme t,
-      dynamic storedLanguage, ClaimBusinessController c) {
-    return RefreshIndicator(
-      color: AppColors.mainColor,
-      onRefresh: () async {
-        c.resetDataAfterSearching(isFromOnRefreshIndicator: true);
-        await c.reloadCurrentTab();
-      },
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        controller: c.scrollController,
-        itemCount: c.claimableList.isEmpty ? 1 : c.claimableList.length,
-        itemBuilder: (context, i) {
-          if (c.claimableList.isEmpty) {
-            return Helpers.notFound(
-                text: storedLanguage['No businesses to claim'] ??
-                    "No businesses to claim");
-          }
-          return _businessCard(context, t, storedLanguage, c, c.claimableList[i]);
-        },
+  TextStyle? _muted(TextTheme t) => t.bodySmall?.copyWith(
+        color: Get.isDarkMode ? AppColors.whiteColor : AppColors.black50,
+        fontWeight: FontWeight.w400,
+      );
+
+  Widget _pill(TextTheme t, String text, Color color) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Text(text,
+          style: t.bodySmall?.copyWith(
+              color: color, fontSize: 12.sp, fontWeight: FontWeight.w500)),
+    );
+  }
+
+  // ---------------------------------------------------------------- Businesses
+
+  Widget _buildBusinessesTab(
+      BuildContext context, TextTheme t, dynamic storedLanguage) {
+    return GetBuilder<BusinessDirectoryController>(builder: (c) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomTextField(
+            hintext: storedLanguage['Search businesses'] ?? "Search businesses",
+            controller: c.searchCtrl,
+            onFieldSubmitted: (_) {
+              Helpers.hideKeyboard();
+              c.refreshList();
+            },
+            suffix: IconButton(
+              icon: Icon(Icons.search,
+                  color: Get.isDarkMode
+                      ? AppColors.whiteColor
+                      : AppColors.blackColor),
+              onPressed: () {
+                Helpers.hideKeyboard();
+                c.refreshList();
+              },
+            ),
+          ),
+          VSpace(12.h),
+          SizedBox(
+            height: 34.h,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _typeChip(t, storedLanguage['All'] ?? "All",
+                    c.selectedTypeId == null, () => c.selectType(null)),
+                ...c.types.map((type) => _typeChip(t, type.name,
+                    c.selectedTypeId == type.id, () => c.selectType(type.id))),
+              ],
+            ),
+          ),
+          VSpace(16.h),
+          if (c.isLoading) Helpers.appLoader(),
+          if (!c.isLoading)
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.mainColor,
+                onRefresh: () async => await c.refreshList(),
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  controller: c.scrollController,
+                  itemCount: c.items.isEmpty ? 1 : c.items.length,
+                  itemBuilder: (context, i) {
+                    if (c.items.isEmpty) {
+                      return Helpers.notFound(
+                          text: storedLanguage['No businesses yet'] ??
+                              "No businesses yet");
+                    }
+                    return _businessCard(t, storedLanguage, c.items[i]);
+                  },
+                ),
+              ),
+            ),
+          if (c.isLoadMore)
+            Padding(
+                padding: EdgeInsets.only(top: 10.h, bottom: 20.h),
+                child: Helpers.appLoader()),
+        ],
+      );
+    });
+  }
+
+  Widget _typeChip(TextTheme t, String label, bool selected, VoidCallback onTap) {
+    return Padding(
+      padding: EdgeInsets.only(right: 8.w),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20.r),
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.mainColor : AppThemes.getFillColor(),
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Text(label,
+              style: t.bodySmall?.copyWith(
+                  color: selected
+                      ? AppColors.whiteColor
+                      : AppThemes.getIconBlackColor())),
+        ),
       ),
     );
   }
 
-  Widget _businessCard(BuildContext context, TextTheme t, dynamic storedLanguage,
-      ClaimBusinessController c, dynamic data) {
-    final int? claimStatus = data.myClaimStatus;
-    final String subtitle = [data.categories, data.locationText ?? data.address]
-        .where((e) => e != null && e.toString().trim().isNotEmpty)
+  Widget _businessCard(
+      TextTheme t, dynamic storedLanguage, BusinessListItem b) {
+    final String subtitle = [b.type?.name, b.suburb]
+        .where((e) => e != null && e.trim().isNotEmpty)
         .join(' · ');
-    final mutedStyle = t.bodySmall?.copyWith(
-      color: Get.isDarkMode ? AppColors.whiteColor : AppColors.black50,
-      fontWeight: FontWeight.w400,
-    );
-
-    Widget action;
-    if (claimStatus == 0) {
-      action = Text(storedLanguage['Claim pending'] ?? "Claim pending",
-          style: t.bodySmall?.copyWith(color: AppColors.pendingColor));
-    } else if (claimStatus == 1) {
-      action = Text(storedLanguage['Approved'] ?? "Approved",
-          style: t.bodySmall?.copyWith(color: AppColors.greenColor));
-    } else {
-      action = AppButton(
-        buttonWidth: 90.w,
-        buttonHeight: 32.h,
-        text: claimStatus == 2
-            ? (storedLanguage['Claim again'] ?? "Claim again")
-            : (storedLanguage['Claim'] ?? "Claim"),
-        style: t.bodySmall?.copyWith(color: AppColors.blackColor),
-        onTap: () => _showClaimDialog(context, t, storedLanguage, c, data),
-      );
-    }
-
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: InkWell(
-        onTap: () {
-          FrontendListingController.to
-              .getFrontendListingDetailsList(slug: data.slug.toString());
-          Get.toNamed(RoutesName.listingDetailsScreen);
-        },
+        onTap: () => Get.to(() => BusinessProfileScreen(slug: b.slug)),
         child: Ink(
           width: double.maxFinite,
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
@@ -408,6 +230,7 @@ class ClaimBusinessScreen extends StatelessWidget {
             borderRadius: Dimensions.kBorderRadius,
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
                 borderRadius: Dimensions.kBorderRadius,
@@ -416,7 +239,7 @@ class ClaimBusinessScreen extends StatelessWidget {
                   width: 64.h,
                   color: AppColors.greyColor,
                   child: CachedNetworkImage(
-                    imageUrl: data.thumbnail?.toString() ?? "",
+                    imageUrl: b.thumbnail ?? "",
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => const Icon(Icons.storefront),
                   ),
@@ -427,22 +250,52 @@ class ClaimBusinessScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(data.title?.toString() ?? "",
+                    Text(b.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: t.displayMedium),
                     if (subtitle.isNotEmpty) ...[
-                      VSpace(4.h),
+                      VSpace(3.h),
                       Text(subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: mutedStyle),
+                          style: _muted(t)),
+                    ],
+                    if ((b.tagline ?? '').isNotEmpty) ...[
+                      VSpace(3.h),
+                      Text(b.tagline!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodySmall),
+                    ],
+                    if (b.reviewCount > 0 || b.openNowKnown) ...[
+                      VSpace(6.h),
+                      Row(
+                        children: [
+                          if (b.reviewCount > 0) ...[
+                            Icon(Icons.star,
+                                size: 14.h, color: AppColors.starColor),
+                            HSpace(3.w),
+                            Text(
+                                "${b.averageRating.toStringAsFixed(1)} (${b.reviewCount})",
+                                style: _muted(t)),
+                            HSpace(10.w),
+                          ],
+                          if (b.openNowKnown)
+                            _pill(
+                                t,
+                                b.openNow
+                                    ? (storedLanguage['Open'] ?? "Open")
+                                    : (storedLanguage['Closed'] ?? "Closed"),
+                                b.openNow
+                                    ? AppColors.greenColor
+                                    : AppColors.redColor),
+                        ],
+                      ),
                     ],
                   ],
                 ),
               ),
-              HSpace(8.w),
-              action,
             ],
           ),
         ),
@@ -450,74 +303,268 @@ class ClaimBusinessScreen extends StatelessWidget {
     );
   }
 
-  void _showClaimDialog(BuildContext context, TextTheme t, dynamic storedLanguage,
-      ClaimBusinessController c, dynamic data) {
+  // ------------------------------------------------------ My claims & requests
+
+  Widget _buildMyTab(BuildContext context, TextTheme t, dynamic storedLanguage,
+      ClaimBusinessController c) {
+    if (!c.isLoggedIn) {
+      return ListView(children: [
+        Helpers.notFound(
+            text: storedLanguage['Log in to see your claims and requests'] ??
+                "Log in to see your claims and requests"),
+      ]);
+    }
+    if (c.isLoading) {
+      return Column(children: [Helpers.appLoader()]);
+    }
+    final int total = c.myRequests.length + c.claimBusinessList.length;
+    return Column(
+      children: [
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.mainColor,
+            onRefresh: () async {
+              c.resetDataAfterSearching(isFromOnRefreshIndicator: true);
+              await c.reloadCurrentTab();
+            },
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              controller: c.scrollController,
+              itemCount: total == 0 ? 1 : total,
+              itemBuilder: (context, i) {
+                if (total == 0) {
+                  return Helpers.notFound(
+                      text: storedLanguage['No claims or requests yet'] ??
+                          "No claims or requests yet");
+                }
+                if (i < c.myRequests.length) {
+                  return _requestCard(t, storedLanguage, c.myRequests[i]);
+                }
+                return _claimCard(
+                    t, c.claimBusinessList[i - c.myRequests.length]);
+              },
+            ),
+          ),
+        ),
+        if (c.isLoadMore)
+          Padding(
+              padding: EdgeInsets.only(top: 10.h, bottom: 20.h),
+              child: Helpers.appLoader()),
+      ],
+    );
+  }
+
+  Widget _requestCard(TextTheme t, dynamic storedLanguage, BusinessRequest r) {
+    final String statusText = r.status == 1
+        ? (storedLanguage['Approved'] ?? "Approved")
+        : r.status == 2
+            ? (storedLanguage['Rejected'] ?? "Rejected")
+            : (storedLanguage['Pending'] ?? "Pending");
+    final Color statusColor = r.status == 1
+        ? AppColors.greenColor
+        : r.status == 2
+            ? AppColors.redColor
+            : AppColors.pendingColor;
+    final bool canOpen = r.status == 1 && (r.businessSlug ?? '').isNotEmpty;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: InkWell(
+        onTap: canOpen
+            ? () => Get.to(() => BusinessProfileScreen(slug: r.businessSlug!))
+            : null,
+        child: Ink(
+          width: double.maxFinite,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 13.h),
+          decoration: BoxDecoration(
+            color: AppThemes.getFillColor(),
+            borderRadius: Dimensions.kBorderRadius,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.storefront,
+                      size: 22.h, color: AppThemes.getIconBlackColor()),
+                  HSpace(12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(r.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.displayMedium),
+                        if ((r.suburb ?? '').isNotEmpty)
+                          Text(r.suburb!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _muted(t)),
+                      ],
+                    ),
+                  ),
+                  HSpace(8.w),
+                  _pill(t, statusText, statusColor),
+                ],
+              ),
+              if (r.status == 2 && (r.rejectedReason ?? '').isNotEmpty) ...[
+                VSpace(8.h),
+                Text(r.rejectedReason!,
+                    style: t.bodySmall?.copyWith(color: AppColors.redColor)),
+              ],
+              if (canOpen) ...[
+                VSpace(8.h),
+                Text(storedLanguage['Open business'] ?? "Open business",
+                    style: t.bodySmall?.copyWith(color: AppColors.mainColor)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Existing claim card (status and Reply), unchanged.
+  Widget _claimCard(TextTheme t, dynamic data) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: InkWell(
+        onTap: () {
+          FrontendListingController.to.getFrontendListingDetailsList(
+              slug: data.listing == null ? "" : data.listing!.slug.toString());
+          Get.toNamed(RoutesName.listingDetailsScreen);
+        },
+        child: Ink(
+          height: 125.h,
+          width: double.maxFinite,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 13.h),
+          decoration: BoxDecoration(
+            color: AppThemes.getFillColor(),
+            borderRadius: Dimensions.kBorderRadius,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipOval(
+                    child: Container(
+                      height: 40.h,
+                      width: 40.h,
+                      decoration: const BoxDecoration(
+                        color: AppColors.greyColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: CachedNetworkImage(
+                        imageUrl: data.listingClaimer == null
+                            ? ""
+                            : data.listingClaimer!.image.toString(),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  HSpace(12.w),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              data.listingClaimer == null
+                                  ? ""
+                                  : data.listingClaimer!.firstname.toString() +
+                                      " ${data.listingClaimer!.lastname}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.displayMedium),
+                          Text(
+                              data.listingClaimer == null
+                                  ? ""
+                                  : data.listingClaimer!.email.toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _muted(t)),
+                        ]),
+                  ),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                              data.listing == null
+                                  ? ""
+                                  : data.listing!.title.toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodySmall),
+                          Text(
+                              data.createdAt == null
+                                  ? ""
+                                  : "${DateFormat("dd MMM yyyy").format(DateTime.parse(data.createdAt.toString()))}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _muted(t)?.copyWith(fontSize: 12.sp)),
+                        ]),
+                  ),
+                ],
+              ),
+              VSpace(12.h),
+              const Divider(color: AppColors.black10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                      data.status == 0
+                          ? "Pending"
+                          : data.status == 1
+                              ? "Approved"
+                              : "Rejected",
+                      style: t.displayMedium?.copyWith(
+                        color: data.status == 0
+                            ? AppColors.pendingColor
+                            : data.status == 1
+                                ? AppColors.greenColor
+                                : AppColors.redColor,
+                      )),
+                  if (data.isChatStart == 1)
+                    AppButton(
+                      buttonWidth: 70.w,
+                      buttonHeight: 30.h,
+                      text: 'Reply',
+                      style:
+                          t.bodySmall?.copyWith(color: AppColors.blackColor),
+                      onTap: () {
+                        if (data.uuid != null) {
+                          Get.put(PushNotificationController())
+                              .getPushNotificationConfig(
+                                  channelType: "claim_business",
+                                  uuid: data.uuid.toString());
+                          Get.to(() => ClaimBusinessInboxScreen(
+                                uuid: data.uuid,
+                                claim_id: data.id.toString(),
+                                listing_id: data.listingId.toString(),
+                              ));
+                        } else {
+                          Helpers.showSnackBar(msg: "Message ID not found");
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------ App bar
+
+  void _openAddBusiness(ClaimBusinessController c) {
     if (!c.isLoggedIn) {
       Get.toNamed(RoutesName.loginScreen);
       return;
     }
-    final listingCtrl = FrontendListingController.to;
-    appDialog(
-      context: context,
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-                "${storedLanguage['Claim'] ?? "Claim"} ${data.title ?? ""}",
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.bodyMedium),
-          ),
-          InkResponse(
-            onTap: () => Get.back(),
-            child: Icon(Icons.close,
-                size: 18.h,
-                color: Get.isDarkMode
-                    ? AppColors.whiteColor
-                    : AppColors.blackColor),
-          ),
-        ],
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              storedLanguage['Tell us how you are connected to this business. The admin will review your claim.'] ??
-                  "Tell us how you are connected to this business. The admin will review your claim.",
-              style: t.bodySmall),
-          VSpace(16.h),
-          CustomTextField(
-            hintext: storedLanguage['Full Name'] ?? "Full Name",
-            controller: listingCtrl.claimBusinessFullNameEditingCtrl,
-          ),
-          VSpace(12.h),
-          CustomTextField(
-            hintext: storedLanguage['Message'] ?? "Message",
-            controller: listingCtrl.claimBusinessMsgEditingCtrl,
-            height: 110.h,
-            minLines: 3,
-            maxLines: 5,
-          ),
-          VSpace(20.h),
-          GetBuilder<FrontendListingController>(builder: (lc) {
-            return lc.isCaliming
-                ? Helpers.appLoader()
-                : AppButton(
-                    text: storedLanguage['Submit Claim'] ?? "Submit Claim",
-                    onTap: () async {
-                      await lc.onClaimBusinessSubmit(
-                          listingId: data.id.toString(), context: context);
-                      // Refresh so the card shows "Claim pending".
-                      c.resetDataAfterSearching();
-                      await c.reloadCurrentTab();
-                    },
-                  );
-          }),
-        ],
-      ),
-    );
+    Get.to(() => const AddBusinessRequestScreen());
   }
 
   CustomAppBar buildAppBar(storedLanguage, BuildContext context, TextTheme t,
@@ -525,180 +572,184 @@ class ClaimBusinessScreen extends StatelessWidget {
     return CustomAppBar(
       leading:
           isFromBottomNavPage == true ? SizedBox(width: 1, height: 1) : null,
-      title: storedLanguage['Claim Business'] ?? "Claim Business",
+      title: storedLanguage['Businesses'] ?? "Businesses",
       actions: [
-        // The date filter applies to My Claims only.
-        if (c.selectedIndex == 1) InkWell(
-          onTap: () {
-            appDialog(
-                context: context,
-                title: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(storedLanguage['Filter Now'] ?? "Filter Now",
-                        style: t.bodyMedium),
-                    InkResponse(
-                      onTap: () {
-                        Get.back();
-                      },
-                      child: Container(
-                        padding: EdgeInsets.all(7.h),
-                        decoration: BoxDecoration(
-                          color: AppThemes.getFillColor(),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.close,
-                          size: 14.h,
-                          color: Get.isDarkMode
-                              ? AppColors.whiteColor
-                              : AppColors.blackColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return Dialog(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Container(
-                                width: Dimensions.screenWidth - 20.w,
-                                height: 400.h,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  child: SfDateRangePicker(
-                                    headerHeight: 55.h,
-                                    headerStyle: DateRangePickerHeaderStyle(
-                                      textStyle: TextStyle(
-                                          color: AppColors.whiteColor,
-                                          fontFamily: Styles.appFontFamily),
-                                      backgroundColor: Get.isDarkMode
-                                          ? AppColors.darkCardColorDeep
-                                          : AppColors.mainColor,
-                                    ),
-                                    backgroundColor:
-                                        AppThemes.getDarkCardColor(),
-                                    rangeSelectionColor: Get.isDarkMode
-                                        ? AppColors.mainColor
-                                            .withValues(alpha: .1)
-                                        : AppColors.mainColor
-                                            .withValues(alpha: .2),
-                                    todayHighlightColor: AppColors.mainColor,
-                                    selectionColor: AppColors.whiteColor,
-                                    startRangeSelectionColor:
-                                        AppColors.mainColor,
-                                    endRangeSelectionColor: AppColors.mainColor,
-                                    selectionMode:
-                                        DateRangePickerSelectionMode.range,
-                                    selectionTextStyle: TextStyle(
-                                        color: AppColors.whiteColor,
-                                        fontFamily: Styles.appFontFamily),
-                                    rangeTextStyle: TextStyle(
-                                        color: AppColors.mainColor,
-                                        fontFamily: Styles.appFontFamily),
-                                    monthCellStyle:
-                                        DateRangePickerMonthCellStyle(
-                                      todayTextStyle: TextStyle(
-                                          fontFamily: Styles.appFontFamily,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.mainColor),
-                                    ),
-                                    showActionButtons: true,
-                                    onCancel: () {
-                                      Navigator.pop(context);
-                                    },
-                                    onSelectionChanged:
-                                        (DateRangePickerSelectionChangedArgs
-                                            args) {
-                                      if (args.value is PickerDateRange) {
-                                        c.fromDateEditingCtrlr.text =
-                                            DateFormat('yyyy-MM-dd')
-                                                .format(args.value.startDate);
-                                        c.toDateEditingCtrlr.text =
-                                            DateFormat('yyyy-MM-dd').format(
-                                                args.value.endDate ??
-                                                    args.value.startDate);
-                                        c.textEditingController.text =
-                                            c.fromDateEditingCtrlr.text +
-                                                " to " +
-                                                c.toDateEditingCtrlr.text;
-                                      }
-                                    },
-                                    onSubmit: (Object? value) {
-                                      if (value is PickerDateRange) {
-                                        c.fromDateEditingCtrlr.text =
-                                            DateFormat('yyyy-MM-dd')
-                                                .format(value.startDate!);
-                                        c.toDateEditingCtrlr.text =
-                                            DateFormat('yyyy-MM-dd').format(
-                                                value.endDate ??
-                                                    value.startDate!);
-                                      }
-                                      Navigator.pop(context);
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                      child: IgnorePointer(
-                        ignoring: true,
-                        child: CustomTextField(
-                          hintext: storedLanguage['Date'] ?? "Date",
-                          controller: c.textEditingController,
-                        ),
-                      ),
-                    ),
-                    VSpace(28.h),
-                    AppButton(
-                      text: storedLanguage['Search Now'] ?? "Search Now",
-                      onTap: () async {
-                        Get.back();
-
-                        c.resetDataAfterSearching();
-                        await c
-                            .getClaimBusinessList(
-                                page: 1,
-                                claimType: c.claimType,
-                                from_date: c.fromDateEditingCtrlr.text,
-                                to_date: c.toDateEditingCtrlr.text)
-                            .then((value) {
-                          c.fromDateEditingCtrlr.clear();
-                          c.toDateEditingCtrlr.clear();
-                        });
-                      },
-                    ),
-                  ],
-                ));
-          },
+        // The date filter applies to the claims on tab 1 only.
+        if (c.selectedIndex == 1 && c.isLoggedIn) ...[
+          InkWell(
+            onTap: () => _showDateFilter(storedLanguage, context, t, c),
+            child: Container(
+              width: 34.h,
+              height: 34.h,
+              padding: EdgeInsets.all(9.h),
+              decoration: BoxDecoration(
+                color: AppThemes.getFillColor(),
+                borderRadius: Dimensions.kBorderRadius,
+              ),
+              child: Image.asset(
+                "$rootImageDir/filter_2.png",
+                color: Get.isDarkMode
+                    ? AppColors.whiteColor
+                    : AppColors.blackColor,
+              ),
+            ),
+          ),
+          HSpace(8.w),
+        ],
+        InkWell(
+          borderRadius: Dimensions.kBorderRadius,
+          onTap: () => _openAddBusiness(c),
           child: Container(
-            width: 34.h,
             height: 34.h,
-            padding: EdgeInsets.all(9.h),
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppThemes.getFillColor(),
               borderRadius: Dimensions.kBorderRadius,
             ),
-            child: Image.asset(
-              "$rootImageDir/filter_2.png",
-              color:
-                  Get.isDarkMode ? AppColors.whiteColor : AppColors.blackColor,
-            ),
+            child: Text(
+                "+ ${storedLanguage['Add my business'] ?? "Add my business"}",
+                style: t.bodySmall),
           ),
         ),
         HSpace(20.w),
       ],
     );
+  }
+
+  void _showDateFilter(storedLanguage, BuildContext context, TextTheme t,
+      ClaimBusinessController c) {
+    appDialog(
+        context: context,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(storedLanguage['Filter Now'] ?? "Filter Now",
+                style: t.bodyMedium),
+            InkResponse(
+              onTap: () {
+                Get.back();
+              },
+              child: Container(
+                padding: EdgeInsets.all(7.h),
+                decoration: BoxDecoration(
+                  color: AppThemes.getFillColor(),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.close,
+                  size: 14.h,
+                  color: Get.isDarkMode
+                      ? AppColors.whiteColor
+                      : AppColors.blackColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return Dialog(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Container(
+                        width: Dimensions.screenWidth - 20.w,
+                        height: 400.h,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12.r),
+                          child: SfDateRangePicker(
+                            headerHeight: 55.h,
+                            headerStyle: DateRangePickerHeaderStyle(
+                              textStyle: TextStyle(
+                                  color: AppColors.whiteColor,
+                                  fontFamily: Styles.appFontFamily),
+                              backgroundColor: Get.isDarkMode
+                                  ? AppColors.darkCardColorDeep
+                                  : AppColors.mainColor,
+                            ),
+                            backgroundColor: AppThemes.getDarkCardColor(),
+                            rangeSelectionColor: Get.isDarkMode
+                                ? AppColors.mainColor.withValues(alpha: .1)
+                                : AppColors.mainColor.withValues(alpha: .2),
+                            todayHighlightColor: AppColors.mainColor,
+                            selectionColor: AppColors.whiteColor,
+                            startRangeSelectionColor: AppColors.mainColor,
+                            endRangeSelectionColor: AppColors.mainColor,
+                            selectionMode: DateRangePickerSelectionMode.range,
+                            selectionTextStyle: TextStyle(
+                                color: AppColors.whiteColor,
+                                fontFamily: Styles.appFontFamily),
+                            rangeTextStyle: TextStyle(
+                                color: AppColors.mainColor,
+                                fontFamily: Styles.appFontFamily),
+                            monthCellStyle: DateRangePickerMonthCellStyle(
+                              todayTextStyle: TextStyle(
+                                  fontFamily: Styles.appFontFamily,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.mainColor),
+                            ),
+                            showActionButtons: true,
+                            onCancel: () {
+                              Navigator.pop(context);
+                            },
+                            onSelectionChanged:
+                                (DateRangePickerSelectionChangedArgs args) {
+                              if (args.value is PickerDateRange) {
+                                c.fromDateEditingCtrlr.text =
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(args.value.startDate);
+                                c.toDateEditingCtrlr.text =
+                                    DateFormat('yyyy-MM-dd').format(
+                                        args.value.endDate ??
+                                            args.value.startDate);
+                                c.textEditingController.text =
+                                    c.fromDateEditingCtrlr.text +
+                                        " to " +
+                                        c.toDateEditingCtrlr.text;
+                              }
+                            },
+                            onSubmit: (Object? value) {
+                              if (value is PickerDateRange) {
+                                c.fromDateEditingCtrlr.text =
+                                    DateFormat('yyyy-MM-dd')
+                                        .format(value.startDate!);
+                                c.toDateEditingCtrlr.text =
+                                    DateFormat('yyyy-MM-dd').format(
+                                        value.endDate ?? value.startDate!);
+                              }
+                              Navigator.pop(context);
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+              child: IgnorePointer(
+                ignoring: true,
+                child: CustomTextField(
+                  hintext: storedLanguage['Date'] ?? "Date",
+                  controller: c.textEditingController,
+                ),
+              ),
+            ),
+            VSpace(28.h),
+            AppButton(
+              text: storedLanguage['Search Now'] ?? "Search Now",
+              onTap: () async {
+                Get.back();
+                await c.applyDateFilter();
+              },
+            ),
+          ],
+        ));
   }
 }
