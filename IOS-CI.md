@@ -10,7 +10,7 @@ This folder (`App/`) must be the root of the GitHub repository.
 ## One-time setup
 
 1. **The app record.** Open App Store Connect, then Apps. Create the app with bundle ID
-   `com.mychautari.app` if it isn't there yet. Copy its numeric **Apple ID**
+   `net.mychautari.app` if it isn't there yet. Copy its numeric **Apple ID**
    from App Information. That number is `ASC_APP_ID`.
 2. **The API key.** Open App Store Connect, then Users and Access, then Integrations, then
    App Store Connect API, then Team Keys, then **+**. Give the key the **Admin** role, which Xcode
@@ -30,7 +30,7 @@ This folder (`App/`) must be the root of the GitHub repository.
    | `ASC_APP_ID` | Numeric Apple ID from step 1 |
    | `API_BASE` | `https://mychautari.net` (must be https) |
    | `GOOGLE_API_KEY` | Places/Geocoding key |
-   | `IOS_MAPS_API_KEY` | iOS Maps SDK key, restricted to `com.mychautari.app` |
+   | `IOS_MAPS_API_KEY` | iOS Maps SDK key, restricted to `net.mychautari.app` |
 
 ## Running it
 
