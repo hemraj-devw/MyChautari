@@ -81,21 +81,33 @@ jobs:
 
       - name: Archive and sign (Xcode automatic signing via API key)
         run: |
-          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$ARCHIVE_PATH" archive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_PRIVATE_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          mkdir -p "$RUNNER_TEMP/logs"
+          # Run xcodebuild with the full log saved to a file; on failure, show
+          # the real error lines as annotations instead of thousands of notes.
+          run_xcb() {
+            local log="$RUNNER_TEMP/logs/$1.log"; shift
+            if ! xcodebuild "$@" > "$log" 2>&1; then
+              grep -E "error:|error -|\*\* .* FAILED \*\*|Provisioning|provisioning profile|signing certificate|No Accounts|No profiles" "$log" \
+                | grep -v "^note:" | sort -u | head -25 | while IFS= read -r line; do
+                  echo "::error::${line//$'\n'/ }"
+                done
+              echo "----- last 80 lines of $log -----"; tail -80 "$log"
+              return 1
+            fi
+            tail -5 "$log"
+          }
+          AUTH=(-allowProvisioningUpdates
+                -authenticationKeyPath "$ASC_PRIVATE_KEY_PATH"
+                -authenticationKeyID "$ASC_KEY_ID"
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
-          xcodebuild -exportArchive -archivePath "$ARCHIVE_PATH" \
+          run_xcb archive -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE_PATH" archive "${AUTH[@]}"
+
+          run_xcb export -exportArchive -archivePath "$ARCHIVE_PATH" \
             -exportOptionsPlist ios/ExportOptions.plist \
-            -exportPath "$EXPORT_PATH" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_PRIVATE_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -exportPath "$EXPORT_PATH" "${AUTH[@]}"
           ls -la "$EXPORT_PATH"
 
       - name: Install asc
@@ -121,6 +133,7 @@ jobs:
             ${{ runner.temp }}/ipa/*.ipa
             build/symbols
             ${{ runner.temp }}/asc-upload.json
+            ${{ runner.temp }}/logs
           if-no-files-found: ignore
           retention-days: 30
 
