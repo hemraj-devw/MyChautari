@@ -9,7 +9,7 @@ export '../views/screens/listing/frontend_listings/listing_details_screen.dart';
 export '../views/screens/listing/frontend_listings/all_listing_screen.dart';
 export '../views/screens/notification/notification_screen.dart';
 export '../views/screens/onbording/onbording_screen.dart';
-export '../views/screens/payment_and_package/my_package_screen.dart';
+// export '../views/screens/payment_and_package/my_package_screen.dart'; // moved to ../disabled_payments
 export '../views/screens/payment_and_package/payment_history_screen.dart';
 export '../views/screens/productEnquiry/product_enquiry_screen.dart';
 export '../views/screens/profile/change_password_screen.dart';

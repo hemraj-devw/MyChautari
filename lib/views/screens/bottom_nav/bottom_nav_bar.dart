@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:listplace/controllers/bottomNav_controller.dart';
-import 'package:listplace/utils/app_constants.dart';
 import 'package:listplace/utils/services/localstorage/hive.dart';
 import '../../../config/app_colors.dart';
 import '../../../controllers/app_controller.dart';
@@ -15,6 +14,7 @@ import '../../../routes/routes_name.dart';
 import '../../../utils/services/helpers.dart';
 import '../../../utils/services/localstorage/keys.dart';
 import '../../../utils/services/pop_app.dart';
+import '../../widgets/listing_ui.dart' show tr;
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -74,151 +74,45 @@ class _BottomNavBarState extends State<BottomNavBar> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      InkResponse(
-                        onTap: () {
-                          if (HiveHelp.read(Keys.token) != null) {
-                            controller.changeScreen(0);
-                          } else {
-                            Get.toNamed(RoutesName.loginScreen);
-                            Helpers.showSnackBar(
-                                title: 'Alert!',
-                                bgColor: Colors.yellow.shade800,
-                                msg:
-                                    'Log in to continue exploring and access more features.');
-                          }
-                        },
-                        child: Container(
-                          width: 45.h,
-                          height: 45.h,
-                          padding: EdgeInsets.all(10.h),
-                          child: Image.asset(
-                            controller.selectedIndex == 0
-                                ? "$rootImageDir/bookmark1.png"
-                                : "$rootImageDir/bookmark.png",
-                            height: controller.selectedIndex == 0 ? 28.h : 24.h,
-                            color: appCtrl.isDarkMode() == true
-                                ? AppColors.black10
-                                : controller.selectedIndex == 0
-                                    ? AppColors.blackColor
-                                    : AppColors.paragraphColor,
-                            fit: BoxFit.fitHeight,
-                          ),
-                        ),
-                      ),
-                      InkResponse(
-                        onTap: () {
-                          if (HiveHelp.read(Keys.token) != null) {
-                            controller.changeScreen(1);
-                          } else {
-                            Get.toNamed(RoutesName.loginScreen);
-                            Helpers.showSnackBar(
-                                title: 'Alert!',
-                                bgColor: Colors.yellow.shade800,
-                                msg:
-                                    'Log in to continue exploring and access more features.');
-                          }
-                        },
-                        child: Container(
-                          width: 45.h,
-                          height: 45.h,
-                          padding: EdgeInsets.all(10.h),
-                          child: Image.asset(
-                            controller.selectedIndex == 1
-                                ? "$rootImageDir/all_listing1.png"
-                                : "$rootImageDir/all_listing.png",
-                            height: 24.h,
-                            color: appCtrl.isDarkMode() == true
-                                ? AppColors.black10
-                                : controller.selectedIndex == 1
-                                    ? AppColors.blackColor
-                                    : AppColors.paragraphColor,
-                            fit: BoxFit.fitHeight,
-                          ),
-                        ),
-                      ),
-                      InkResponse(
-                        onTap: () {
-                          controller.changeScreen(2);
-                        },
-                        child: Container(
-                          width: 45.h,
-                          height: 45.h,
-                          padding: EdgeInsets.all(10.h),
-                          decoration: BoxDecoration(
-                            color: AppColors.whiteColor,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Image.asset(
-                            controller.selectedIndex == 2
-                                ? "$rootImageDir/home1.png"
-                                : "$rootImageDir/home.png",
-                            height: 24.h,
-                            color: AppColors.blackColor,
-                            fit: BoxFit.fitHeight,
-                          ),
-                        ),
-                      ),
-                      InkResponse(
-                        onTap: () {
-                          if (HiveHelp.read(Keys.token) != null) {
-                            controller.changeScreen(3);
-                          } else {
-                            Get.toNamed(RoutesName.loginScreen);
-                            Helpers.showSnackBar(
-                                title: 'Alert!',
-                                bgColor: Colors.yellow.shade800,
-                                msg:
-                                    'Log in to continue exploring and access more features.');
-                          }
-                        },
-                        child: Container(
-                          width: 45.h,
-                          height: 45.h,
-                          padding: EdgeInsets.all(10.h),
-                          child: Image.asset(
-                            controller.selectedIndex == 3
-                                ? "$rootImageDir/message_bottomnav1.png"
-                                : "$rootImageDir/message_bottomnav.png",
-                            height: 24.h,
-                            color: appCtrl.isDarkMode() == true
-                                ? AppColors.black10
-                                : controller.selectedIndex == 3
-                                    ? AppColors.blackColor
-                                    : AppColors.paragraphColor,
-                            fit: BoxFit.fitHeight,
-                          ),
-                        ),
-                      ),
-                      InkResponse(
-                        onTap: () {
-                          if (HiveHelp.read(Keys.token) != null) {
-                            controller.changeScreen(4);
-                          } else {
-                            Get.toNamed(RoutesName.loginScreen);
-                            Helpers.showSnackBar(
-                                title: 'Alert!',
-                                bgColor: Colors.yellow.shade800,
-                                msg:
-                                    'Log in to continue exploring and access more features.');
-                          }
-                        },
-                        child: Container(
-                          width: 45.h,
-                          height: 45.h,
-                          padding: EdgeInsets.all(10.h),
-                          child: Image.asset(
-                            controller.selectedIndex == 4
-                                ? "$rootImageDir/person2.png"
-                                : "$rootImageDir/person.png",
-                            color: appCtrl.isDarkMode() == true
-                                ? AppColors.black10
-                                : controller.selectedIndex == 4
-                                    ? AppColors.blackColor
-                                    : AppColors.paragraphColor,
-                            fit: BoxFit.fitHeight,
-                          ),
-                        ),
-                      ),
+                      // MyChautari: icons match each tab; browsing tabs are open to guests (Apple 5.1.1).
+                      _NavItem(
+                          index: 0,
+                          label: tr('Saved ads', 'Saved ads'),
+                          icon: Icons.favorite_border_rounded,
+                          activeIcon: Icons.favorite_rounded,
+                          requiresLogin: true,
+                          controller: controller,
+                          isDark: appCtrl.isDarkMode() == true),
+                      _NavItem(
+                          index: 1,
+                          label: tr('All ads', 'All ads'),
+                          icon: Icons.grid_view_outlined,
+                          activeIcon: Icons.grid_view_rounded,
+                          controller: controller,
+                          isDark: appCtrl.isDarkMode() == true),
+                      _NavItem(
+                          index: 2,
+                          label: tr('Home', 'Home'),
+                          icon: Icons.home_outlined,
+                          activeIcon: Icons.home_rounded,
+                          isHome: true,
+                          controller: controller,
+                          isDark: appCtrl.isDarkMode() == true),
+                      _NavItem(
+                          index: 3,
+                          label: tr('Businesses', 'Businesses'),
+                          icon: Icons.storefront_outlined,
+                          activeIcon: Icons.storefront_rounded,
+                          controller: controller,
+                          isDark: appCtrl.isDarkMode() == true),
+                      _NavItem(
+                          index: 4,
+                          label: tr('Profile', 'Profile'),
+                          icon: Icons.person_outline_rounded,
+                          activeIcon: Icons.person_rounded,
+                          requiresLogin: true,
+                          controller: controller,
+                          isDark: appCtrl.isDarkMode() == true),
                     ],
                   ),
                 ),
@@ -228,5 +122,73 @@ class _BottomNavBarState extends State<BottomNavBar> {
         );
       });
     });
+  }
+}
+
+
+/// One bottom-bar button: Material icon, screen-reader label, long-press tooltip.
+class _NavItem extends StatelessWidget {
+  final int index;
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final bool requiresLogin;
+  final bool isHome;
+  final bool isDark;
+  final BottomNavController controller;
+  const _NavItem({
+    required this.index,
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    required this.controller,
+    required this.isDark,
+    this.requiresLogin = false,
+    this.isHome = false,
+  });
+
+  void _onTap() {
+    if (requiresLogin && HiveHelp.read(Keys.token) == null) {
+      Get.toNamed(RoutesName.loginScreen);
+      Helpers.showSnackBar(
+          title: 'Alert!',
+          bgColor: Colors.yellow.shade800,
+          msg: 'Log in to continue exploring and access more features.');
+      return;
+    }
+    controller.changeScreen(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = controller.selectedIndex == index;
+    final color = isHome
+        ? AppColors.blackColor
+        : isDark
+            ? AppColors.black10
+            : selected
+                ? AppColors.mainColor
+                : AppColors.paragraphColor;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          onTap: _onTap,
+          child: Container(
+            width: 45.h,
+            height: 45.h,
+            decoration: isHome
+                ? const BoxDecoration(
+                    color: AppColors.whiteColor, shape: BoxShape.circle)
+                : null,
+            child: Icon(selected ? activeIcon : icon,
+                size: selected ? 26.h : 24.h, color: color),
+          ),
+        ),
+      ),
+    );
   }
 }

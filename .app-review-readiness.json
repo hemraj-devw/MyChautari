@@ -1,10 +1,10 @@
 {
   "build": "1.0.0 (1)",
-  "checked_on": "2026-12-06",
+  "checked_on": "2026-12-07",
   "enforce": false,
   "checks": {
     "demo_account": "todo",
-    "live_backend": "todo",
+    "live_backend": "pass",
     "review_notes": "todo",
     "screenshots_match_build": "todo",
     "account_deletion_device_test": "todo",
@@ -12,11 +12,11 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "Create a reviewer account on https://mychautari.net with 2FA off and 3-5 sample ads. Do not use the vendor demo user (id 3): the app refuses to delete it.",
-    "live_backend": "mychautari.net must be live over https, with APP_DEBUG=false and APP_ENV=production, for the whole review window.",
+    "demo_account": "review@mychautari.net exists and is verified with 2FA off (fixed 2026-12-07). Confirm the password, then mark pass.",
+    "live_backend": "Verified 2026-12-07: https://mychautari.net up, APP_DEBUG=false, APP_ENV=production, legal pages and API return 200, secrets 404.",
     "review_notes": "Fill App/REVIEW-NOTES.md and paste it into App Store Connect and the Play Console test instructions.",
     "account_deletion_device_test": "On a real device: Profile > Delete account > enter password. Confirm the user, their ads and their messages are gone from the database.",
-    "privacy_labels_match_runtime": "Declare: name, email, phone, user ID, photos, precise location (only when posting an ad), user content. All linked to the user, none used for tracking. Drop purchase history while payments are off.",
+    "privacy_labels_match_runtime": "Privacy manifest now declares: name, email, phone, user ID, photos, precise location, user content; no tracking; purchase history removed. Make App Store labels and Play Data Safety match, then mark pass.",
     "iap_reachable_by_reviewer": "Nothing is sold in the app. Payment code is compiled out (PAYMENTS_ENABLED=false) and the Razorpay SDK was removed."
   }
 }

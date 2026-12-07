@@ -51,8 +51,7 @@ class InitBindings implements Bindings {
         fenix: true);
     Get.lazyPut<DynamicFormController>(() => DynamicFormController(),
         fenix: true);
-    Get.lazyPut<PricingController>(() => PricingController(),
-        fenix: true);
+    // MyChautari: PricingController moved to ../disabled_payments (payments off).
     Get.lazyPut<DashboardController>(() => DashboardController(),
         fenix: true);
     Get.lazyPut<ModerationController>(() => ModerationController(),

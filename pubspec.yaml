@@ -91,11 +91,8 @@ dependencies:
   readmore: ^3.0.0
   share_plus: ^10.1.3
   webview_flutter: ^4.10.0
-  # Payment Gateway
-  # flutter_stripe removed: Stripe is paid through the backend's hosted
-  # Checkout (payment webview). Re-add only with a server PaymentIntent endpoint.
-  # razorpay_flutter removed: SDK gateways (incl. Razorpay) use the hosted
-  # checkout webview, so no third-party payment SDK ships in the app.
+  # Payments: none in store builds. The old payment code is parked in
+  # ../disabled_payments (see its README for how to restore it).
   shimmer: ^3.0.0
   slide_action: ^0.0.2
   flutter_zoom_drawer: ^3.2.0

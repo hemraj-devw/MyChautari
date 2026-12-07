@@ -299,13 +299,14 @@ class ProfileSettingScreen extends StatelessWidget {
             Get.find<VerificationController>().getTwoFa();
             Get.toNamed(RoutesName.twoFaVerificationScreen);
           }),
-      _SettingsItem(
-          title: storedLanguage['KYC information'] ?? "KYC information",
-          image: "verification.png",
-          onTap: (_) {
-            Get.find<VerificationController>().getVerificationList();
-            Get.toNamed(RoutesName.verificationListScreen);
-          }),
+      if (AppConstants.kycEnabled)
+        _SettingsItem(
+            title: storedLanguage['KYC information'] ?? "KYC information",
+            image: "verification.png",
+            onTap: (_) {
+              Get.find<VerificationController>().getVerificationList();
+              Get.toNamed(RoutesName.verificationListScreen);
+            }),
       _SettingsItem(
           title: storedLanguage['Notification Settings'] ??
               "Notification Settings",
@@ -388,27 +389,41 @@ class ProfileSettingScreen extends StatelessWidget {
         });
   }
 
+  /// Restricted menu, shown when the API reports missing KYC.
   ListView buildWidget2(TextTheme t, storedLanguage) {
+    final items = <_SettingsItem>[
+      _SettingsItem(
+          title: storedLanguage['Change Password'] ?? "Change Password",
+          image: "lock_main.png",
+          onTap: (_) => Get.toNamed(RoutesName.changePasswordScreen)),
+      if (AppConstants.kycEnabled)
+        _SettingsItem(
+            title: storedLanguage['KYC information'] ?? "KYC information",
+            image: "verification.png",
+            onTap: (_) {
+              Get.find<VerificationController>().getVerificationList();
+              Get.toNamed(RoutesName.verificationListScreen);
+            }),
+      _SettingsItem(
+          title: storedLanguage['Delete'] ?? "Delete Account",
+          image: "delete_account.png",
+          onTap: (_) => Get.toNamed(RoutesName.deleteAccountScreen)),
+      _SettingsItem(
+          title: storedLanguage['Log Out'] ?? "Log Out",
+          image: "log_out.png",
+          isLast: true,
+          onTap: (context) => buildLogoutDialog(context, t, storedLanguage)),
+    ];
     return ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: 4,
+        itemCount: items.length,
         padding: EdgeInsets.zero,
         itemBuilder: (context, i) {
+          final item = items[i];
           return ListTile(
             contentPadding: EdgeInsets.zero,
-            onTap: () {
-              if (i == 0) {
-                Get.toNamed(RoutesName.changePasswordScreen);
-              } else if (i == 1) {
-                Get.find<VerificationController>().getVerificationList();
-                Get.toNamed(RoutesName.verificationListScreen);
-              } else if (i == 2) {
-                Get.toNamed(RoutesName.deleteAccountScreen);
-              } else {
-                buildLogoutDialog(context, t, storedLanguage);
-              }
-            },
+            onTap: () => item.onTap(context),
             leading: Container(
               height: 36.h,
               width: 36.h,
@@ -417,36 +432,13 @@ class ProfileSettingScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18.r),
                 color: AppColors.mainColor.withValues(alpha: .1),
               ),
-              child: i == 0
-                  ? Image.asset(
-                      "$rootImageDir/lock_main.png",
-                      color: AppColors.mainColor,
-                    )
-                  : i == 1
-                      ? Image.asset(
-                          "$rootImageDir/verification.png",
-                          color: AppColors.mainColor,
-                        )
-                      : i == 2
-                          ? Image.asset(
-                              "$rootImageDir/delete_account.png",
-                              color: AppColors.mainColor,
-                            )
-                          : Image.asset(
-                              "$rootImageDir/log_out.png",
-                              color: AppColors.mainColor,
-                            ),
+              child: Image.asset(
+                "$rootImageDir/${item.image}",
+                color: AppColors.mainColor,
+              ),
             ),
-            title: Text(
-                i == 0
-                    ? storedLanguage['Change Password'] ?? "Change Password"
-                    : i == 1
-                        ? storedLanguage['KYC information'] ?? "KYC information"
-                        : i == 2
-                            ? storedLanguage['Delete'] ?? "Delete Account"
-                            : storedLanguage['Log Out'] ?? "Log Out",
-                style: t.displayMedium),
-            trailing: i == 3
+            title: Text(item.title, style: t.displayMedium),
+            trailing: item.isLast
                 ? const SizedBox.shrink()
                 : Container(
                     height: 36.h,

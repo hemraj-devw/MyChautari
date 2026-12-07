@@ -6,9 +6,7 @@ import '../views/screens/listing/frontend_listings/author_profile_screen.dart';
 import '../views/screens/listing/frontend_listings/dynamic_form_screen.dart';
 import '../views/screens/listing/frontend_listings/review_list_screen.dart';
 import '../views/screens/listing/frontend_listings/listing_categories_screen.dart';
-import '../views/screens/pricing/payment_screen.dart';
 import '../views/screens/pricing/posting_free_screen.dart';
-import '../views/screens/pricing/pricing_screen.dart';
 import '../utils/app_constants.dart';
 import 'page_index.dart';
 import '../views/screens/post_ad/post_ad_screen.dart';
@@ -119,7 +117,7 @@ class RouteHelper {
             transition: Transition.fade),
         GetPage(
             name: RoutesName.myPackageScreen,
-            page: () => _paid(MyPackageScreen.new),
+            page: () => const PostingFreeScreen(), // payment code moved to ../disabled_payments
             transition: Transition.fade),
         GetPage(
             name: RoutesName.productEnquiryScreen,
@@ -163,11 +161,11 @@ class RouteHelper {
             transition: Transition.fade),
         GetPage(
             name: RoutesName.pricingScreen,
-            page: () => _paid(PricingScreen.new),
+            page: () => const PostingFreeScreen(), // payment code moved to ../disabled_payments
             transition: Transition.fade),
         GetPage(
             name: RoutesName.paymentScreen,
-            page: () => _paid(PaymentScreen.new),
+            page: () => const PostingFreeScreen(), // payment code moved to ../disabled_payments
             transition: Transition.fade),
         GetPage(
             name: RoutesName.dashboardScreen,

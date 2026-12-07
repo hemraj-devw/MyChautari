@@ -10,6 +10,11 @@ class AppConstants {
   static const String supportUrl = '$websiteUrl/support';
   static const String supportEmail = 'support@mychautari.net';
 
+  /// MyChautari does not ask members for ID documents (KYC). The KYC screens
+  /// are kept but hidden from every menu. Keep every KYC type switched OFF in
+  /// Admin -> KYC, otherwise the API blocks users who cannot complete KYC here.
+  static const bool kycEnabled = false;
+
   /// MyChautari is free for now: no pricing, packages or payments anywhere in
   /// the app. The payment code is kept; build with
   /// --dart-define=PAYMENTS_ENABLED=true to switch it back on.

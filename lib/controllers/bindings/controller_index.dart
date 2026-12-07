@@ -14,7 +14,7 @@ export '../anatytics_details_controller.dart';
 export '../claim_business_controller.dart';
 export '../claim_business_inbox_controller.dart';
 export '../frontend_listing_controller.dart';
-export '../pricing_controller.dart';
+// export '../pricing_controller.dart'; // moved to ../disabled_payments
 export '../product_enquiry_controller.dart';
 export '../my_listing_controller.dart';
 export '../notification_settings_controller.dart';
